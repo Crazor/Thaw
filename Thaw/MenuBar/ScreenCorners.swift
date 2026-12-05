@@ -10,9 +10,11 @@ import Combine
 import Observation
 
 /// Small black corner panels avoid a fullscreen overlay participating in every menu-bar window walk.
-/// Panels ignore the mouse, join all Spaces, and are excluded from screenshots and Thaw captures.
-/// The screen's own corners also show over fullscreen apps; the ones below the menu bar don't,
-/// because a fullscreen app hides the bar they hang from.
+/// Panels ignore the mouse, join all Spaces, and are excluded from Thaw's captures.
+/// The screen's own corners stand in for a display's rounded glass, so screenshots leave them
+/// out and they show over fullscreen apps too. The ones below the menu bar belong to the bar's
+/// look, like its black background, so screenshots show them; a fullscreen app hides the bar
+/// they hang from, so they stay out of fullscreen Spaces.
 @MainActor
 final class ScreenCorners {
     private var appearance: AppearanceSettings?
@@ -94,7 +96,9 @@ final class ScreenCorners {
     }
 
     private func makePanel(_ corner: Corner, frame: CGRect, belowMenuBar: Bool) -> NSPanel {
-        let panel = NSPanel.menuBarOverlay(opaque: false, absorbsClicks: false)
+        // Thaw's item and wallpaper captures read only the bar's strip and named windows, so
+        // letting screenshots see the corners below the bar can't leak into them.
+        let panel = NSPanel.menuBarOverlay(opaque: false, absorbsClicks: false, sharingType: belowMenuBar ? .readOnly : .none)
         if belowMenuBar {
             // Above windows but under menus, which open over these corners.
             // Left out of fullscreen Spaces, where the bar is hidden.
