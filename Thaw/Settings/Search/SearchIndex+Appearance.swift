@@ -21,6 +21,15 @@ nonisolated extension SearchIndex {
             property: .appearance("roundScreenCorners")
         ),
         SearchEntry(
+            id: "appearance.roundCornersBelowMenuBar",
+            title: "Round corners below the menu bar",
+            descriptionText: String(localized: "Draws black corners just under the menu bar, so windows and the wallpaper look set into a black frame."),
+            pane: .menuBarAppearance,
+            section: "Screen corners",
+            keywords: ["corners", "rounded", "radius", "notch", "black", "menu bar", "maximized"],
+            property: .appearance("roundCornersBelowMenuBar")
+        ),
+        SearchEntry(
             id: "appearance.isDynamic",
             title: "Separate looks for Light and Dark Mode",
             descriptionText: String(localized: "Edit Light and Dark separately. Switch modes below to customize each."),

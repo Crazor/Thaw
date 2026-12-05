@@ -28,6 +28,16 @@ final class AppearanceSettings: SettingsPageModel {
         }
     }
 
+    /// Whether each display also gets rounded black corners just below the
+    /// menu bar, with screenCornerRadius, so windows and the wallpaper look
+    /// inset under a black bar.
+    var roundCornersBelowMenuBar = Defaults.DefaultValue.roundCornersBelowMenuBar {
+        didSet {
+            guard oldValue != roundCornersBelowMenuBar else { return }
+            Defaults.set(roundCornersBelowMenuBar, forKey: .roundCornersBelowMenuBar)
+        }
+    }
+
     func performSetup() {
         loadInitialState()
     }
@@ -35,5 +45,6 @@ final class AppearanceSettings: SettingsPageModel {
     func loadInitialState() {
         Defaults.ifPresent(key: .roundScreenCorners, assign: &roundScreenCorners)
         Defaults.ifPresent(key: .screenCornerRadius, assign: &screenCornerRadius)
+        Defaults.ifPresent(key: .roundCornersBelowMenuBar, assign: &roundCornersBelowMenuBar)
     }
 }

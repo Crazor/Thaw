@@ -106,6 +106,7 @@ struct SettingsResetterTests {
         let settings = AppSettings()
         settings.thawBar.lockThawBarPosition = !Defaults.DefaultValue.lockThawBarPosition
         settings.appearance.screenCornerRadius = Defaults.DefaultValue.screenCornerRadius + 3
+        settings.appearance.roundCornersBelowMenuBar = !Defaults.DefaultValue.roundCornersBelowMenuBar
         settings.visibility.showOnHover = !Defaults.DefaultValue.showOnHover
         settings.visibility.autoRehide = !Defaults.DefaultValue.autoRehide
         settings.visibility.rehideStrategy = Defaults.DefaultValue.rehideStrategy == .timed ? .smart : .timed
@@ -118,6 +119,7 @@ struct SettingsResetterTests {
 
         #expect(settings.thawBar.lockThawBarPosition == Defaults.DefaultValue.lockThawBarPosition)
         #expect(settings.appearance.screenCornerRadius == Defaults.DefaultValue.screenCornerRadius)
+        #expect(settings.appearance.roundCornersBelowMenuBar == Defaults.DefaultValue.roundCornersBelowMenuBar)
         #expect(settings.visibility.showOnHover == Defaults.DefaultValue.showOnHover)
         #expect(settings.visibility.autoRehide == Defaults.DefaultValue.autoRehide)
         #expect(settings.visibility.rehideStrategy == Defaults.DefaultValue.rehideStrategy)

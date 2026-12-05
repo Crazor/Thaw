@@ -24,6 +24,10 @@ the items under New and Fixed.
 
 ## [Unreleased]
 
+### New
+
+- **Round corners below the menu bar.** A new switch under Appearance → Screen corners draws black rounded corners just under the menu bar. With a black menu bar hiding the notch, windows and the wallpaper look set into a black frame instead of showing through at the top corners.
+
 ## [3.0.0-rc.2] - 2026-12-05
 
 **macOS 27 only · Build 131**

@@ -123,6 +123,7 @@ extension AppSettings {
     func resetScreenCorners() {
         appearance.roundScreenCorners = Defaults.DefaultValue.roundScreenCorners
         appearance.screenCornerRadius = Defaults.DefaultValue.screenCornerRadius
+        appearance.roundCornersBelowMenuBar = Defaults.DefaultValue.roundCornersBelowMenuBar
     }
 
     func resetSpaces() {

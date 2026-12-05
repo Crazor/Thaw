@@ -140,7 +140,7 @@ struct MenuBarAppearanceEditor: View {
             }
 
             if case .settings = location {
-                screenCornersSection
+                ScreenCornersSection(corners: appState.settings.appearance)
             }
 
             advancedSection
@@ -209,26 +209,6 @@ struct MenuBarAppearanceEditor: View {
             }
         }
         .annotation("A Space with its own look shows your edits only there. Every other Space keeps the shared look.")
-    }
-
-    /// Corners are global across displays, unlike the per-appearance and per-Space menu bar look.
-    private var screenCornersSection: some View {
-        @Bindable var corners = appState.settings.appearance
-        return ThawSection {
-            Text("Screen corners")
-        } content: {
-            Toggle("Round screen corners", isOn: $corners.roundScreenCorners)
-                .settingsSearchAnchor("appearance.roundScreenCorners")
-            if corners.roundScreenCorners {
-                LabeledContent("Radius") {
-                    ThawSlider(value: $corners.screenCornerRadius, in: 4 ... 24, step: 1) {
-                        Text("\(Int(corners.screenCornerRadius)) pt").monospacedDigit()
-                    }.frame(maxWidth: 360)
-                }
-            }
-        } footer: {
-            Text("Draws black over the corners of every display, so they look rounded.")
-        }
     }
 
     private var dynamicAppearanceToggle: some View {

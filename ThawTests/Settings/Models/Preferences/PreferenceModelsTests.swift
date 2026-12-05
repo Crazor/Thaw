@@ -146,6 +146,7 @@ struct PreferenceModelsTests {
         let corners = AppearanceSettings()
         corners.roundScreenCorners = !Defaults.DefaultValue.roundScreenCorners
         corners.screenCornerRadius = 22
+        corners.roundCornersBelowMenuBar = !Defaults.DefaultValue.roundCornersBelowMenuBar
 
         #expect(Defaults.double(forKey: .screenCornerRadius) == 22)
         #expect(Defaults.integer(forKey: .thawBarLocation) == ThawBarLocation.leftAligned.rawValue)
@@ -186,6 +187,7 @@ struct PreferenceModelsTests {
         reloadedCorners.loadInitialState()
         #expect(reloadedCorners.roundScreenCorners == corners.roundScreenCorners)
         #expect(reloadedCorners.screenCornerRadius == 22)
+        #expect(reloadedCorners.roundCornersBelowMenuBar == corners.roundCornersBelowMenuBar)
     }
 
     @Test("Visibility and Thaw Bar URI changes set the matching property and ignore everything else")

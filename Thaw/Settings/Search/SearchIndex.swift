@@ -203,7 +203,7 @@ nonisolated enum SearchIndex {
         .thawBar("thawBarLocation"),
         // An error channel, not a setting.
         .general("thawIconPersistenceError"),
-        // The radius slider shows only under Round screen corners.
+        // The radius slider shows only under the corner switches.
         .appearance("screenCornerRadius"),
         // Its switch is on Simple Mode's one page, which has no search.
         .general("simpleModeShowsPreview"),

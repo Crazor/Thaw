@@ -10,7 +10,9 @@ import Combine
 import Observation
 
 /// Small black corner panels avoid a fullscreen overlay participating in every menu-bar window walk.
-/// Panels ignore the mouse, join all Spaces and fullscreen apps, and are excluded from screenshots and Thaw captures.
+/// Panels ignore the mouse, join all Spaces, and are excluded from screenshots and Thaw captures.
+/// The screen's own corners also show over fullscreen apps; the ones below the menu bar don't,
+/// because a fullscreen app hides the bar they hang from.
 @MainActor
 final class ScreenCorners {
     private var appearance: AppearanceSettings?
@@ -21,7 +23,9 @@ final class ScreenCorners {
     func performSetup(appearance: AppearanceSettings, displaySettlements: some Publisher<EnvironmentChange, Never>) {
         self.appearance = appearance
         observationTask = Task { @MainActor [weak self, appearance] in
-            for await _ in Observations({ (appearance.roundScreenCorners, appearance.screenCornerRadius) }) {
+            for await _ in Observations({
+                (appearance.roundScreenCorners, appearance.screenCornerRadius, appearance.roundCornersBelowMenuBar)
+            }) {
                 self?.reconcile()
             }
         }
@@ -34,13 +38,51 @@ final class ScreenCorners {
 
     private func reconcile() {
         removePanels()
-        guard let appearance, appearance.roundScreenCorners else { return }
+        guard let appearance else { return }
         let radius = CGFloat(appearance.screenCornerRadius)
         for screen in NSScreen.screens {
-            for corner in Corner.allCases {
-                panels.append(makePanel(corner, radius: radius, on: screen))
+            if appearance.roundScreenCorners {
+                for corner in Corner.allCases {
+                    let frame = Self.screenCornerFrame(corner, radius: radius, in: screen.frame)
+                    panels.append(makePanel(corner, frame: frame, belowMenuBar: false))
+                }
+            }
+            if appearance.roundCornersBelowMenuBar {
+                let menuBarHeight = screen.getMenuBarHeightEstimate()
+                for corner in [Corner.topLeft, .topRight] {
+                    let frame = Self.belowMenuBarCornerFrame(corner, radius: radius, menuBarHeight: menuBarHeight, in: screen.frame)
+                    panels.append(makePanel(corner, frame: frame, belowMenuBar: true))
+                }
             }
         }
+    }
+
+    /// The square in a corner of the screen that a corner panel covers.
+    static func screenCornerFrame(_ corner: Corner, radius: CGFloat, in screenFrame: CGRect) -> CGRect {
+        let origin = switch corner {
+        case .topLeft: CGPoint(x: screenFrame.minX, y: screenFrame.maxY - radius)
+        case .topRight: CGPoint(x: screenFrame.maxX - radius, y: screenFrame.maxY - radius)
+        case .bottomLeft: CGPoint(x: screenFrame.minX, y: screenFrame.minY)
+        case .bottomRight: CGPoint(x: screenFrame.maxX - radius, y: screenFrame.minY)
+        }
+        return CGRect(origin: origin, size: CGSize(width: radius, height: radius))
+    }
+
+    /// The square just under the menu bar, in a top corner, that a panel covers. Only the top
+    /// corners have one; the bottom corners are the screen's own.
+    static func belowMenuBarCornerFrame(
+        _ corner: Corner,
+        radius: CGFloat,
+        menuBarHeight: CGFloat,
+        in screenFrame: CGRect
+    ) -> CGRect {
+        let underBar = CGRect(
+            x: screenFrame.minX,
+            y: screenFrame.minY,
+            width: screenFrame.width,
+            height: screenFrame.height - menuBarHeight
+        )
+        return screenCornerFrame(corner, radius: radius, in: underBar)
     }
 
     private func removePanels() {
@@ -51,26 +93,26 @@ final class ScreenCorners {
         panels.removeAll()
     }
 
-    private func makePanel(_ corner: Corner, radius: CGFloat, on screen: NSScreen) -> NSPanel {
-        let frame = screen.frame
-        let origin = switch corner {
-        case .topLeft: CGPoint(x: frame.minX, y: frame.maxY - radius)
-        case .topRight: CGPoint(x: frame.maxX - radius, y: frame.maxY - radius)
-        case .bottomLeft: CGPoint(x: frame.minX, y: frame.minY)
-        case .bottomRight: CGPoint(x: frame.maxX - radius, y: frame.minY)
-        }
+    private func makePanel(_ corner: Corner, frame: CGRect, belowMenuBar: Bool) -> NSPanel {
         let panel = NSPanel.menuBarOverlay(opaque: false, absorbsClicks: false)
-        // Above the menu bar, its menus and full-screen apps, or the corners
-        // show square behind them.
-        panel.level = .screenSaver
-        panel.setFrame(CGRect(origin: origin, size: CGSize(width: radius, height: radius)), display: false)
+        if belowMenuBar {
+            // Above windows but under menus, which open over these corners.
+            // Left out of fullscreen Spaces, where the bar is hidden.
+            panel.collectionBehavior.remove(.fullScreenAuxiliary)
+            panel.collectionBehavior.insert(.fullScreenNone)
+        } else {
+            // Above the menu bar, its menus and full-screen apps, or the corners
+            // show square behind them.
+            panel.level = .screenSaver
+        }
+        panel.setFrame(frame, display: false)
         panel.contentView = CornerView(corner: corner)
         panel.orderFrontRegardless()
         panel.registerAsMenuBarOverlay()
         return panel
     }
 
-    fileprivate enum Corner: CaseIterable {
+    enum Corner: CaseIterable {
         case topLeft, topRight, bottomLeft, bottomRight
     }
 

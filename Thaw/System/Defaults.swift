@@ -128,6 +128,7 @@ nonisolated enum Defaults {
             .useThawBarOnNotchOverflow: DefaultValue.useThawBarOnNotchOverflow,
             .roundScreenCorners: DefaultValue.roundScreenCorners,
             .screenCornerRadius: DefaultValue.screenCornerRadius,
+            .roundCornersBelowMenuBar: DefaultValue.roundCornersBelowMenuBar,
             .useThawBar: DefaultValue.useThawBar,
             .useThawBarOnlyOnNotchedDisplay: DefaultValue.useThawBarOnlyOnNotchedDisplay,
             .useNativeAlwaysHide: DefaultValue.useNativeAlwaysHide,
@@ -160,9 +161,7 @@ nonisolated enum Defaults {
             .enableExperimentalOverflowPrevention: DefaultValue.enableExperimentalOverflowPrevention,
             .alwaysUseAppIconForMenuBarItems: DefaultValue.alwaysUseAppIconForMenuBarItems,
             .enableMenuBarItemDescenders: DefaultValue.enableMenuBarItemDescenders,
-            // .enableSwapBar
-            // Not registered: the legacy-key migration runs only while this
-            // is unset, and unset already reads as false.
+            // .enableSwapBar: unregistered, so its legacy-key migration can tell it is unset.
             .swapOnThawIconClick: DefaultValue.swapOnThawIconClick,
             .showAlwaysHiddenOnIconDoubleClick: DefaultValue.showAlwaysHiddenOnIconDoubleClick,
             .swapActive: DefaultValue.swapActive,
@@ -245,6 +244,7 @@ extension Defaults {
         case useThawBarOnNotchOverflow = "UseThawBarOnNotchOverflow"
         case roundScreenCorners = "RoundScreenCorners"
         case screenCornerRadius = "ScreenCornerRadius"
+        case roundCornersBelowMenuBar = "RoundCornersBelowMenuBar"
         case menuBarSpacers = "MenuBarSpacers"
         case enableExperimentalRevealSystemExtras = "EnableExperimentalRevealSystemExtras"
         case useThawBar = "UseIceBar"
